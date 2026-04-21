@@ -8,7 +8,7 @@ import axios from 'axios';
 import { useAuthStore } from '../stores/auth';
 
 const api = axios.create({
-  baseURL: `http://${window.location.hostname}:3333/api`
+  baseURL: '/worklog/api'
 });
 
 // Interceptor para requisições
