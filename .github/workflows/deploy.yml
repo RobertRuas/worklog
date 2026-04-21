@@ -1,0 +1,45 @@
+# Módulo: deploy.yml (GitHub Actions)
+# Propósito: Autodeploy via SSH na VPS sempre que houver push na branch main.
+
+name: Deploy to VPS
+
+on:
+  push:
+    branches:
+      - main # Dispara o deploy ao fazer push na branch main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: 22
+          script: |
+            # Entrar na pasta do projeto
+            cd /var/www/projects/worklog
+
+            # Garantir que estamos na branch correta e baixar as novidades
+            git pull origin main
+
+            # Instalar dependências (incluindo prisma generate via postinstall)
+            npm install
+
+            # Aplicar migrações do banco de dados (Prisma)
+            npx prisma migrate deploy
+
+            # Gerar a build do frontend
+            npm run build
+
+            # Reiniciar o processo no PM2
+            pm2 restart ecosystem.config.cjs || pm2 start ecosystem.config.cjs
+
+            # Limpar pastas temporárias residuais na VPS se necessário
+            # rm -rf .tmp

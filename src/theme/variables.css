@@ -1,2 +1,166 @@
-/* For information on how to create your own theme, please refer to:
-http://ionicframework.com/docs/theming/ */
+/**
+ * Módulo: variables.css
+ * Propósito: Definir os tokens de design (cores, tipografia, espaçamento) seguindo o padrão Apple iOS.
+ */
+
+:root {
+  /** Primary - iOS Blue **/
+  --ion-color-primary: #007aff;
+  --ion-color-primary-rgb: 0, 122, 255;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #006be0;
+  --ion-color-primary-tint: #1a87ff;
+
+  /** Backgrounds e Superfícies (iOS Light Pattern) **/
+  --ion-background-color: #f2f2f7;
+  --ion-item-background: #ffffff;
+  --ion-toolbar-background: #f2f2f7;
+
+  /** Redução Global de Escala e Espaçamento (Densidade Alta) **/
+  --ion-padding: 12px;
+  --ion-margin: 12px;
+  --ion-toolbar-height: 48px;
+  --ion-item-padding-start: 12px;
+  --ion-item-padding-end: 12px;
+}
+
+/* Forçamos o Tema Escuro Nativo (iOS Dark Mode) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ion-background-color: #000000;
+    --ion-background-color-rgb: 0, 0, 0;
+
+    --ion-text-color: #ffffff;
+    --ion-text-color-rgb: 255, 255, 255;
+
+    --ion-color-step-50: #0d0d0d;
+    --ion-color-step-100: #1a1a1a;
+    --ion-color-step-150: #262626;
+    --ion-color-step-200: #333333;
+    --ion-color-step-250: #404040;
+    --ion-color-step-300: #4d4d4d;
+    --ion-color-step-350: #595959;
+    --ion-color-step-400: #666666;
+    --ion-color-step-450: #737373;
+    --ion-color-step-500: #808080;
+    --ion-color-step-550: #8c8c8c;
+    --ion-color-step-600: #999999;
+    --ion-color-step-650: #a6a6a6;
+    --ion-color-step-700: #b3b3b3;
+    --ion-color-step-750: #bfbfbf;
+    --ion-color-step-800: #cccccc;
+    --ion-color-step-850: #d9d9d9;
+    --ion-color-step-900: #e6e6e6;
+    --ion-color-step-950: #f2f2f2;
+
+    --ion-item-background: #1c1c1e;
+    --ion-card-background: #1c1c1e;
+    --ion-toolbar-background: #121212;
+    --ion-tab-bar-background: #121212;
+  }
+}
+
+/* ==========================================
+ * Configuração de Largura Máxima (iPad Limit)
+ * ========================================== */
+
+body {
+  background-color: #1a1a1a;
+  /* Cor de fundo para as bordas externas */
+}
+
+ion-app {
+  max-width: 820px;
+  /* Largura média de um iPad */
+  margin: 0 auto;
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Garante que o menu lateral acompanhe o contêiner centralizado da aplicação */
+ion-menu {
+  --width: 280px;
+}
+
+ion-menu::part(container) {
+  box-shadow: 4px 0 10px rgba(0, 0, 0, 0.2);
+}
+
+/* ==========================================
+ * Customizações Adicionais para Visual Premium
+ * ========================================== */
+html {
+  zoom: 0.9;
+  --ion-font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Roboto", sans-serif;
+}
+
+ion-toolbar {
+  --border-style: none;
+  --min-height: 48px;
+}
+
+ion-item {
+  --min-height: 40px;
+  font-size: 14px;
+}
+
+ion-label {
+  font-size: 14px !important;
+}
+
+ion-input {
+  --padding-top: 8px;
+  --padding-bottom: 8px;
+  font-size: 14px;
+}
+
+ion-button {
+  --height: 40px;
+  font-size: 14px;
+}
+
+ion-content {
+  --offset-bottom: 0px !important;
+}
+
+/* Estilo Global para Toasts Compactos (Ultra Minimalista) */
+.custom-toast {
+  --width: auto;
+  --max-width: 220px;
+  --border-radius: 8px;
+  --background: rgba(var(--ion-text-color-rgb), 0.05);
+  --color: var(--ion-text-color);
+  font-size: 10px;
+  font-weight: 500;
+  margin-bottom: 30px;
+  box-shadow: none;
+  border: 1px solid rgba(var(--ion-text-color-rgb), 0.05);
+}
+
+.custom-toast::part(container) {
+  padding: 4px 10px;
+  min-height: 0;
+}
+
+.custom-toast::part(message) {
+  padding: 0;
+  opacity: 0.7;
+}
+
+/* Cores Ultra Claras e Discretas */
+.custom-toast.ion-color-success {
+  --background: rgba(40, 199, 111, 0.08);
+  --color: #28c76f;
+}
+
+.custom-toast.ion-color-danger {
+  --background: rgba(234, 84, 85, 0.08);
+  --color: #ea5455;
+}
+
+.custom-toast.ion-color-warning {
+  --background: rgba(255, 159, 67, 0.08);
+  --color: #ff9f43;
+}

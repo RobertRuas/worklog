@@ -11,6 +11,9 @@ export default defineConfig({
     vue(),
     legacy()
   ],
+  server: {
+    host: true, // Permite acesso via IP na rede local
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

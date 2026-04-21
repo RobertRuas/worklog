@@ -1,0 +1,232 @@
+// Módulo: schema.prisma
+// Propósito: Definição do esquema de banco de dados MySQL para o projeto Worklog.
+// Localização: src/backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// Entidades Essenciais e Hierarquia de PROJETO
+// ==========================================
+
+model Projeto {
+  uniqueID        Int               @id @default(autoincrement())
+  nome            String            @db.VarChar(255)
+  pais            String?           @db.VarChar(100)
+  flag            String?           @db.VarChar(10)
+  criadoEm        DateTime          @default(now())
+  alteradoEm      DateTime?         @updatedAt
+  
+  projetoEscopos  ProjetoEscopo[]
+  projetoStatus   ProjetoStatus[]
+  projetoFuncoes  ProjetoFuncao[]
+  projetoTurbinas ProjetoTurbina[]
+  projetoUrls     ProjetoUrl[]
+  projetoAnexos   ProjetoAnexo[]
+  registros       Registro[]
+
+  @@map("Projetos")
+}
+
+model ProjetoEscopo {
+  uniqueID   Int         @id @default(autoincrement())
+  projetoID  Int
+  descricao  String      @db.VarChar(255)
+  valorAdd   Decimal     @default(0.00) @db.Decimal(10, 2)
+  criadoEm   DateTime    @default(now())
+  alteradoEm DateTime?   @updatedAt
+  
+  projeto    Projeto     @relation(fields: [projetoID], references: [uniqueID], onDelete: Cascade)
+  registros  Registro[]
+
+  @@unique([projetoID, descricao])
+  @@map("ProjetoEscopos")
+}
+
+model ProjetoStatus {
+  uniqueID      Int         @id @default(autoincrement())
+  projetoID     Int
+  descricao     String      @db.VarChar(100)
+  taxaEmPercent Decimal     @default(100.00) @db.Decimal(5, 2)
+  criadoEm      DateTime    @default(now())
+  alteradoEm    DateTime?   @updatedAt
+  
+  projeto       Projeto     @relation(fields: [projetoID], references: [uniqueID], onDelete: Cascade)
+  registros     Registro[]
+
+  @@unique([projetoID, descricao])
+  @@map("ProjetoStatus")
+}
+
+model ProjetoFuncao {
+  uniqueID   Int         @id @default(autoincrement())
+  projetoID  Int
+  descricao  String      @db.VarChar(255)
+  valorHora  Decimal     @default(0.00) @db.Decimal(10, 2)
+  criadoEm   DateTime    @default(now())
+  alteradoEm DateTime?   @updatedAt
+  
+  projeto    Projeto     @relation(fields: [projetoID], references: [uniqueID], onDelete: Cascade)
+  registros  Registro[]
+
+  @@unique([projetoID, descricao])
+  @@map("ProjetoFuncoes")
+}
+
+model ProjetoTurbina {
+  uniqueID   Int         @id @default(autoincrement())
+  projetoID  Int
+  descricao  String      @db.VarChar(255)
+  progresso  Int         @default(0)
+  criadoEm   DateTime    @default(now())
+  alteradoEm DateTime?   @updatedAt
+
+  projeto    Projeto     @relation(fields: [projetoID], references: [uniqueID], onDelete: Cascade)
+  registros  Registro[]
+
+  @@unique([projetoID, descricao])
+  @@map("ProjetoTurbinas")
+}
+
+model ProjetoUrl {
+  uniqueID   Int       @id @default(autoincrement())
+  projetoID  Int
+  descricao  String    @db.VarChar(255)
+  url        String?   @db.VarChar(500)
+  criadoEm   DateTime  @default(now())
+  alteradoEm DateTime? @updatedAt
+
+  projeto    Projeto   @relation(fields: [projetoID], references: [uniqueID], onDelete: Cascade)
+
+  @@map("ProjetoUrls")
+}
+
+model ProjetoAnexo {
+  uniqueID       Int      @id @default(autoincrement())
+  usuarioID      Int
+  projetoID      Int
+  nomeArquivo    String   @db.VarChar(255)
+  caminhoArquivo String
+  tipoMime       String?  @db.VarChar(100)
+  tamanhoBytes   Int?
+  criadoEm       DateTime @default(now())
+  
+  projeto        Projeto  @relation(fields: [projetoID], references: [uniqueID], onDelete: Cascade)
+  usuario        Usuario  @relation(fields: [usuarioID], references: [uniqueID])
+
+  @@map("ProjetoAnexos")
+}
+
+model WtgElemento {
+  uniqueID   Int         @id @default(autoincrement())
+  descricao  String      @db.VarChar(255)
+  criadoEm   DateTime    @default(now())
+  alteradoEm DateTime?   @updatedAt
+  
+  registros  Registro[]
+
+  @@map("WtgElementos")
+}
+
+model Registro {
+  uniqueID         Int              @id @default(autoincrement())
+  usuarioID        Int
+  rotacaoID        Int
+  data             DateTime         @db.Date
+  empresaID        Int?
+  projetoID        Int?
+  projetoTurbinaID Int?
+  wtg_ElementoID   Int?
+  escopoID         Int?
+  projetoFuncaoID  Int?
+  statusID         Int?
+  observacoes      String?          @db.Text
+  horaEntrada      DateTime?        @db.Time(6)
+  horaSaida        DateTime?        @db.Time(6)
+  criadoEm         DateTime         @default(now())
+  alteradoEm       DateTime?        @updatedAt
+  
+  empresa          Empresa?         @relation(fields: [empresaID], references: [uniqueID])
+  escopo           ProjetoEscopo?   @relation(fields: [escopoID], references: [uniqueID])
+  projetoFuncao    ProjetoFuncao?   @relation(fields: [projetoFuncaoID], references: [uniqueID])
+  projeto          Projeto?         @relation(fields: [projetoID], references: [uniqueID], onDelete: Cascade)
+  projetoTurbina   ProjetoTurbina?  @relation(fields: [projetoTurbinaID], references: [uniqueID])
+  rotacao          Rotacao          @relation(fields: [rotacaoID], references: [uniqueID])
+  status           ProjetoStatus?   @relation(fields: [statusID], references: [uniqueID])
+  usuario          Usuario          @relation(fields: [usuarioID], references: [uniqueID])
+  wtg_elemento     WtgElemento?     @relation(fields: [wtg_ElementoID], references: [uniqueID])
+
+  @@map("Registros")
+}
+
+model Rotacao {
+  uniqueID   Int         @id @default(autoincrement())
+  usuarioID  Int
+  descricao  String?     @db.VarChar(255)
+  criadoEm   DateTime    @default(now())
+  alteradoEm DateTime?   @updatedAt
+  
+  usuario    Usuario     @relation(fields: [usuarioID], references: [uniqueID])
+  registros  Registro[]
+
+  @@map("Rotacoes")
+}
+
+model Empresa {
+  uniqueID     Int         @id @default(autoincrement())
+  nome         String      @db.VarChar(255)
+  nif          String?     @db.VarChar(50)
+  tipoContrato String?     @db.VarChar(100)
+  criadoEm     DateTime    @default(now())
+  alteradoEm   DateTime?
+  
+  registros    Registro[]
+
+  @@map("Empresas")
+}
+
+model Usuario {
+  uniqueID      Int             @id @default(autoincrement())
+  nome          String          @db.VarChar(255)
+  email         String          @unique @db.VarChar(255)
+  password_hash String          @db.VarChar(255)
+  phone         String?         @db.VarChar(50)
+  role          String          @default("user") @db.VarChar(50)
+  status        String          @default("active") @db.VarChar(50)
+  refresh_token String?         @db.Text
+  fingerprint   String?         @db.VarChar(255)
+  criadoEm      DateTime        @default(now())
+  alteradoEm    DateTime?       @updatedAt
+  
+  projetoAnexos ProjetoAnexo[] 
+  logsAuditoria LogAuditoria[]
+  registros     Registro[]
+  rotacoes      Rotacao[] 
+
+  @@map("Usuarios")
+}
+
+model LogAuditoria {
+  uniqueID      Int      @id @default(autoincrement())
+  tabela        String   @db.VarChar(255)
+  registroID    Int?
+  usuarioID     Int?
+  operacao      String   @db.VarChar(50)
+  campoAlterado String?  @db.VarChar(255)
+  valorAnterior String?
+  valorNovo     String?
+  ipOrigem      String?  @db.VarChar(50)
+  criadoEm      DateTime @default(now())
+  
+  usuario       Usuario? @relation(fields: [usuarioID], references: [uniqueID])
+
+  @@map("LogsAuditoria")
+}
+
+
